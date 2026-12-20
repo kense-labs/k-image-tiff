@@ -1,10 +1,10 @@
 # 有限域契约验证
 
-- 实现提交 `a40e86c37d96a855fb678c973ecf96ed079dc493`，工具 `k v0.8.5 (runtime 05df1a2ae2ee)`
+- 实现提交 `5b9a053cd753c955998a46d49b168bfa2d795c90`，工具 `k v0.8.5 (runtime 05df1a2ae2ee)`
 - [端到端程序](../tests/e2e.k) 通过。验证范围为纯 K TIFF 多页 IFD 链遍历器，支持小端(II)与大端(MM)字节序，校验魔数 42、IFD 偏移边界并防御环形 IFD 死循环。
 - [独立判据及枚举](model.k) 生成 32 个观察值，期望为真的有 6 个，为假的有 26 个。
 - 输入边界为字节序(II/MM)、页数 1..4、环路注入与偏移截断共 32 组 TIFF IFD 验证。
-- 契约文件 SHA-256 为 `2bad6df22dd92686323b7f6245ad3688e3a5ec2ba3cf272b7ed6d4f9cf4ccbf9`。
+- 契约文件 SHA-256 为 `989c098d8d8c11c8c01933c2828b1e5db6cf5a434b8e628c03cd86235567bcd5`。
 
 ## 结果
 
@@ -21,7 +21,7 @@ TLC 穷举前 N−1 和全部 N 个观察值。每个编号由 K 测试程序的
 
 ## 反例
 
-在临时副本把 `    if core::u16_ord(data, 2, be) != 42 {` 改为 `    if core::u16_ord(data, 2, be) == 0 {` 后，第 9 号观察值出现反例。预期 0，实际 1，后置条件 0。模型中反转 Observed 判断也触发 ContractHolds 违规。原始源码未被更改。
+在临时副本把 `    if image_tiff_core::u16_ord(data, 2, be) != 42 {` 改为 `    if image_tiff_core::u16_ord(data, 2, be) == 0 {` 后，第 9 号观察值出现反例。预期 0，实际 1，后置条件 0。模型中反转 Observed 判断也触发 ContractHolds 违规。原始源码未被更改。
 
 ## 复核
 

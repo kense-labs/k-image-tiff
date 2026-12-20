@@ -1,6 +1,6 @@
 # k-image-tiff
 
-K1407 · 多页图像 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
+K1407 · 多页图像 · **v0.1.1** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
 纯 K TIFF 多页 IFD 链遍历器，支持小端(II)与大端(MM)字节序，校验魔数 42、IFD 偏移边界并防御环形 IFD 死循环。
 
@@ -11,7 +11,7 @@ K1407 · 多页图像 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态�
 在消费项目运行以下命令安装并锁定兼容版本，随后在源码中 `import image_tiff;`：
 
 ```sh
-k add kense-labs/k-image-tiff --version "^0.1.0"
+k add kense-labs/k-image-tiff --version "^0.1.1"
 k lock
 k audit
 ```
