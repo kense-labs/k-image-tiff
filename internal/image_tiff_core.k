@@ -1,4 +1,4 @@
-namespace core;
+namespace image_tiff_core;
 
 import std;
 

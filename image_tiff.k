@@ -1,7 +1,7 @@
 namespace image_tiff;
 
 import std;
-import .internal.core;
+import .internal.image_tiff_core;
 
 struct TiffSummary {
     ok:           bool = false,
@@ -22,7 +22,7 @@ fn tiff_diagnostic(rc: i64) -> const u8[:] {
 }
 
 fn build_tiff_fixture(pages: i64, be: bool, loop_self: bool, bad_magic: bool) -> u8[>..] {
-    return core::build_tiff(pages, be, loop_self, bad_magic);
+    return image_tiff_core::build_tiff(pages, be, loop_self, bad_magic);
 }
 
 fn read_pages(data: const u8[:]) -> TiffSummary {
@@ -37,10 +37,10 @@ fn read_pages(data: const u8[:]) -> TiffSummary {
     } else {
         return TiffSummary { ok: false, rc: 1, .. };
     }
-    if core::u16_ord(data, 2, be) != 42 {
+    if image_tiff_core::u16_ord(data, 2, be) != 42 {
         return TiffSummary { ok: false, rc: 1, .. };
     }
-    var ifd_off = core::u32_ord(data, 4, be);
+    var ifd_off = image_tiff_core::u32_ord(data, 4, be);
     if ifd_off == 0 {
         return TiffSummary { ok: false, rc: 2, .. };
     }
@@ -51,7 +51,7 @@ fn read_pages(data: const u8[:]) -> TiffSummary {
         if ifd_off < 8 || ifd_off + 2 > data.len {
             return TiffSummary { ok: false, rc: 3, .. };
         }
-        let entries = core::u16_ord(data, ifd_off, be);
+        let entries = image_tiff_core::u16_ord(data, ifd_off, be);
         let next_pos = ifd_off + 2 + entries * 12;
         if next_pos + 4 > data.len {
             return TiffSummary { ok: false, rc: 3, .. };
@@ -59,14 +59,14 @@ fn read_pages(data: const u8[:]) -> TiffSummary {
         if pages == 0 {
             for e in 0..entries {
                 let eo = ifd_off + 2 + e * 12;
-                let tag = core::u16_ord(data, eo, be);
-                let val = core::u32_ord(data, eo + 8, be);
+                let tag = image_tiff_core::u16_ord(data, eo, be);
+                let val = image_tiff_core::u32_ord(data, eo + 8, be);
                 if tag == 256 { first_w = val; }
                 if tag == 257 { first_h = val; }
             }
         }
         pages += 1;
-        let next_ifd = core::u32_ord(data, next_pos, be);
+        let next_ifd = image_tiff_core::u32_ord(data, next_pos, be);
         if next_ifd != 0 && next_ifd <= ifd_off {
             return TiffSummary { ok: false, rc: 4, .. };
         }
