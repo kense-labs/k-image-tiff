@@ -1,0 +1,8 @@
+{
+  "scope": "纯 K TIFF 多页 IFD 链遍历器，支持小端(II)与大端(MM)字节序，校验魔数 42、IFD 偏移边界并防御环形 IFD 死循环。",
+  "domain": "字节序(II/MM)、页数 1..4、环路注入与偏移截断共 32 组 TIFF IFD 验证。",
+  "mutant": [
+    "    if next_ifd != 0 && next_ifd <= ifd_off {",
+    "    if next_ifd != 0 && next_ifd < ifd_off {"
+  ]
+}
