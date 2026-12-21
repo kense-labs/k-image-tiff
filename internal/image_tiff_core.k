@@ -2,45 +2,45 @@ namespace image_tiff_core;
 
 import std;
 
-fn u16_ord(b: const u8[:], off: i64, be: bool) -> i64 {
+inline fn u16_ord(b: const u8[:], off: i64, be: bool) -> i64 {
     if be {
-        return (b[off] as i64) * 256 + (b[off + 1] as i64);
+        let i0 = off; let i1 = off + 1; let b0: i64 = if i0 >= 0 && i0 < b.len { b[i0] } else { 0 }; let b1: i64 = if i1 >= 0 && i1 < b.len { b[i1] } else { 0 }; return (b0 << 8) | b1;
     }
-    return (b[off] as i64) + (b[off + 1] as i64) * 256;
+    let i0 = off; let i1 = off + 1; let b0: i64 = if i0 >= 0 && i0 < b.len { b[i0] } else { 0 }; let b1: i64 = if i1 >= 0 && i1 < b.len { b[i1] } else { 0 }; return b0 | (b1 << 8);
 }
 
-fn u32_ord(b: const u8[:], off: i64, be: bool) -> i64 {
+inline fn u32_ord(b: const u8[:], off: i64, be: bool) -> i64 {
     if be {
-        return (b[off] as i64) * 16777216 + (b[off + 1] as i64) * 65536 + (b[off + 2] as i64) * 256 + (b[off + 3] as i64);
+        let i0 = off; let i1 = off + 1; let i2 = off + 2; let i3 = off + 3; let b0: i64 = if i0 >= 0 && i0 < b.len { b[i0] } else { 0 }; let b1: i64 = if i1 >= 0 && i1 < b.len { b[i1] } else { 0 }; let b2: i64 = if i2 >= 0 && i2 < b.len { b[i2] } else { 0 }; let b3: i64 = if i3 >= 0 && i3 < b.len { b[i3] } else { 0 }; return (b0 << 24) | (b1 << 16) | (b2 << 8) | b3;
     }
-    return (b[off] as i64) + (b[off + 1] as i64) * 256 + (b[off + 2] as i64) * 65536 + (b[off + 3] as i64) * 16777216;
+    let i0 = off; let i1 = off + 1; let i2 = off + 2; let i3 = off + 3; let b0: i64 = if i0 >= 0 && i0 < b.len { b[i0] } else { 0 }; let b1: i64 = if i1 >= 0 && i1 < b.len { b[i1] } else { 0 }; let b2: i64 = if i2 >= 0 && i2 < b.len { b[i2] } else { 0 }; let b3: i64 = if i3 >= 0 && i3 < b.len { b[i3] } else { 0 }; return b0 | (b1 << 8) | (b2 << 16) | (b3 << 24);
 }
 
-fn push_u16_ord(out: u8[>..]&, v: i64, be: bool) {
+inline fn push_u16_ord(out: u8[>..]&, v: i64, be: bool) {
     if be {
-        out.push(((v / 256) % 256) as u8);
-        out.push((v % 256) as u8);
+        out.push(((v >> 8) & 255) as u8);
+        out.push((v & 255) as u8);
     } else {
-        out.push((v % 256) as u8);
-        out.push(((v / 256) % 256) as u8);
+        out.push((v & 255) as u8);
+        out.push(((v >> 8) & 255) as u8);
     }
 }
 
-fn push_u32_ord(out: u8[>..]&, v: i64, be: bool) {
+inline fn push_u32_ord(out: u8[>..]&, v: i64, be: bool) {
     if be {
-        out.push(((v / 16777216) % 256) as u8);
-        out.push(((v / 65536) % 256) as u8);
-        out.push(((v / 256) % 256) as u8);
-        out.push((v % 256) as u8);
+        out.push(((v >> 24) & 255) as u8);
+        out.push(((v >> 16) & 255) as u8);
+        out.push(((v >> 8) & 255) as u8);
+        out.push((v & 255) as u8);
     } else {
-        out.push((v % 256) as u8);
-        out.push(((v / 256) % 256) as u8);
-        out.push(((v / 65536) % 256) as u8);
-        out.push(((v / 16777216) % 256) as u8);
+        out.push((v & 255) as u8);
+        out.push(((v >> 8) & 255) as u8);
+        out.push(((v >> 16) & 255) as u8);
+        out.push(((v >> 24) & 255) as u8);
     }
 }
 
-fn build_tiff(pages: i64, be: bool, loop_self: bool, bad_magic: bool) -> u8[>..] {
+inline fn build_tiff(pages: i64, be: bool, loop_self: bool, bad_magic: bool) -> u8[>..] {
     var out: u8[>..] = [];
     if be { out.append("MM"); } else { out.append("II"); }
     push_u16_ord(out, if bad_magic { 43 } else { 42 }, be);

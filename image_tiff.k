@@ -12,7 +12,7 @@ struct TiffSummary {
     first_height: i64  = 0,
 }
 
-fn tiff_diagnostic(rc: i64) -> const u8[:] {
+inline fn tiff_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 { return "ok"; }
     if rc == 1 { return "invalid_tiff_header"; }
     if rc == 2 { return "empty_ifd_offset"; }
@@ -21,11 +21,11 @@ fn tiff_diagnostic(rc: i64) -> const u8[:] {
     return "unknown_error";
 }
 
-fn build_tiff_fixture(pages: i64, be: bool, loop_self: bool, bad_magic: bool) -> u8[>..] {
+inline fn build_tiff_fixture(pages: i64, be: bool, loop_self: bool, bad_magic: bool) -> u8[>..] {
     return image_tiff_core::build_tiff(pages, be, loop_self, bad_magic);
 }
 
-fn read_pages(data: const u8[:]) -> TiffSummary {
+inline fn read_pages(data: const u8[:]) -> TiffSummary {
     if data.len < 8 {
         return TiffSummary { ok: false, rc: 1, .. };
     }
